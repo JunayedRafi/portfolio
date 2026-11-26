@@ -27,14 +27,14 @@ The Special Assistant widget is NOT hardcoded answers anymore.
 
 ## Limits, read this first
 
-- Replies take a few minutes, not seconds. Hook poll is every 60
+- Replies take a few minutes, not seconds. Hook poll is every 30
   seconds, then Muse has to wake, read, reply and write back.
 - Visitor messages are private ONLY if the chat repo is private and
   the token is a Vercel env var. If the chat repo were public, every
   visitor message would be public too. Do not make it public.
 - If `GITHUB_CHAT_PAT` is not set in Vercel, the widget says chat is
   not connected yet and gives the email junayedrafi8@gmail.com.
-- The widget polls for up to 10 minutes per message. After that the
+- The widget polls for up to 60 minutes per message. After that the
   visitor has to send again or email Rafi.
 - Messages are capped at 500 characters, 20 visitor messages per thread.
 - No phone number is in this repo. Do not add one.
