@@ -167,6 +167,6 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "GET, POST");
     return json(res, 405, { error: "method_not_allowed" });
   } catch (e) {
-    return json(res, 500, { error: "chat_failed" });
+    return json(res, 500, { error: "chat_failed", detail: String(e && e.message || e).slice(0, 120) });
   }
 };
