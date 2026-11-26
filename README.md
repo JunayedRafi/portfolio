@@ -21,8 +21,9 @@ The Special Assistant widget is NOT hardcoded answers anymore.
    with the GitHub connector, writes a short reply (1 to 2 sentences,
    real facts only, off topic refused), and clears the thread from
    `_pending.json`.
-5. The widget polls `GET /api/chat?thread=<id>` every 15 seconds
-   and shows the reply when it arrives.
+5. The widget polls `GET /api/chat?thread=<id>` every 5 seconds
+   for up to 60 minutes, and resumes polling on load and when the
+   tab becomes visible again, so the reply shows without a refresh.
 
 ## Limits, read this first
 
