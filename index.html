@@ -243,9 +243,7 @@ footer{margin-top:30px;background:#09090b;color:#fafafa;border-top:1px solid #27
 .sa-msg{max-width:88%;padding:9px 11px;font-size:13.5px;line-height:1.5;border:1px solid var(--line)}
 .sa-msg.bot{background:var(--surface);align-self:flex-start}
 .sa-msg.user{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg);align-self:flex-end}
-.sa-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
-.sa-chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:"Geist Mono",monospace;font-size:11.5px;padding:7px 9px;cursor:pointer;min-height:32px}
-.sa-chip:hover{background:var(--muted-bg)}
+.sa-note{padding:0 14px 10px;font-family:"Geist Mono",monospace;font-size:11.5px;color:var(--muted)}
 .sa-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .sa-form input{flex:1;min-width:0;min-height:44px;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
 .sa-send{min-height:44px;padding:10px 14px;background:var(--btn-bg);color:var(--btn-ink);border:1px solid var(--btn-bg);font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit}
@@ -594,12 +592,7 @@ footer{margin-top:30px;background:#09090b;color:#fafafa;border-top:1px solid #27
     <div class="sa-msgs" id="saMsgs" aria-live="polite">
       <div class="sa-msg bot">Hi, I am Rafi&rsquo;s Special Assistant. Ask me about Rafi, Doyel, his work, awards or events. Rafi&rsquo;s Assistant will reply shortly, please wait.</div>
     </div>
-    <div class="sa-chips">
-      <button class="sa-chip" type="button" data-q="Who is Junayed Rafi?">Who is Rafi?</button>
-      <button class="sa-chip" type="button" data-q="What is Doyel?">What is Doyel?</button>
-      <button class="sa-chip" type="button" data-q="What awards has he won?">Awards</button>
-      <button class="sa-chip" type="button" data-q="What events has he been to?">Events</button>
-    </div>
+    <div class="sa-note">Please wait at least 60 seconds for the reply.</div>
     <form class="sa-form" id="saForm">
       <input id="saInput" type="text" placeholder="Ask about Rafi..." autocomplete="off" aria-label="Type your question about Rafi">
       <button class="sa-send" type="submit">Send</button>
@@ -651,12 +644,40 @@ mobileNav.querySelectorAll('a').forEach(function(a){
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape' && panel.classList.contains('open')) setOpen(false);
   });
+  var historyKey = 'sa-history';
+  function saveHistory(){
+    try {
+      var items = [];
+      msgs.querySelectorAll('.sa-msg').forEach(function(el){
+        if (el.textContent.indexOf("Hi, I am Rafi") === 0) return;
+        if (el.textContent.indexOf("Sorry, that message") === 0) return;
+        if (el.textContent.indexOf("Please keep your message") === 0) return;
+        items.push({ who: el.classList.contains('user') ? 'user' : 'bot', text: el.textContent });
+      });
+      localStorage.setItem(historyKey, JSON.stringify(items.slice(-20)));
+    } catch (e) {}
+  }
   function addMsg(text, who){
     var d = document.createElement('div');
     d.className = 'sa-msg ' + who;
     d.textContent = text;
     msgs.appendChild(d);
     msgs.scrollTop = msgs.scrollHeight;
+    saveHistory();
+  }
+  function restoreHistory(){
+    try {
+      var items = JSON.parse(localStorage.getItem(historyKey) || '[]');
+      if (!items.length) return 0;
+      items.forEach(function(it){
+        var d = document.createElement('div');
+        d.className = 'sa-msg ' + it.who;
+        d.textContent = it.text;
+        msgs.appendChild(d);
+      });
+      msgs.scrollTop = msgs.scrollHeight;
+      return items.length;
+    } catch (e) { return 0; }
   }
   function showReplies(list){
     for (var i = shown; i < list.length; i++) {
@@ -685,7 +706,6 @@ mobileNav.querySelectorAll('a').forEach(function(a){
   }
   function ask(text){
     addMsg(text, 'user');
-    addMsg("Sent. Rafi's Assistant will reply shortly, please wait.", 'bot');
     fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -717,9 +737,14 @@ mobileNav.querySelectorAll('a').forEach(function(a){
     input.value = '';
     ask(v);
   });
-  document.querySelectorAll('.sa-chip').forEach(function(ch){
-    ch.addEventListener('click', function(){ ask(ch.getAttribute('data-q')); });
-  });
+  shown = restoreHistory();
+  if (thread) {
+    poll();
+    try {
+      var saved = JSON.parse(localStorage.getItem(historyKey) || '[]');
+      if (saved.length && saved[saved.length - 1].who === 'user') startPoll();
+    } catch (e) {}
+  }
 })();
 /* Award photos follow the cursor */
 (function(){
