@@ -77,3 +77,4 @@ Run that from inside this folder. Do not deploy from the Muse
 artifact, it cannot be exported. After deploy, test in order:
 POST a message, check `/api/pending` shows 1, let Muse reply, then
 check the widget shows the reply.
+Git-connected 28 Nov 2026, Vercel deploys on push to main.
