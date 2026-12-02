@@ -46,7 +46,8 @@ html[data-theme="dark"] ::selection{background:#fafafa;color:#09090b}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Geist","Geist Sans",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
+figure{margin:0}
 .mono{font-family:"Geist Mono",ui-monospace,monospace}
 
 /* Narrow centered column with full-height hairline edges */
@@ -279,3 +280,29 @@ html[data-theme="dark"] .foot-links a:hover{background:#18181b}
 .subnav a:hover{color:var(--blue)}
 .lead{font-size:15.5px;line-height:1.65;color:var(--muted);max-width:640px;margin:12px 0 0}
 .lead b{color:var(--ink)}
+
+/* Responsive fixes, 2 Dec 2026. Layout only: no colour, copy, content,
+   SEO or widget-behaviour changes. Audit: no horizontal scroll on any
+   page at 320-1280px, but award photos rendered at their HTML height
+   attribute instead of scaling with their width, the hero was cramped
+   under 560px, and several controls were under 44px tall. */
+/* Award photos: full column width, height scales with width. The old
+   UA figure margins (40px each side) also made them narrow. */
+.award figure{margin:16px 0 0}
+.award figure img{width:100%;height:auto;border:1px solid var(--line)}
+/* Hero: stack the photo above the name on small phones so the name
+   gets the full width instead of 138px at 320px. */
+@media(max-width:560px){
+  .hero-head{flex-direction:column}
+  .avatar-wrap{padding:0}
+  .avatar{width:120px;height:120px;margin-top:-48px}
+  .hero-name{padding-top:0}
+  .hero-name h1{padding-top:12px}
+}
+/* Tap targets: every control at least 44px tall on touch screens. */
+.brand{display:inline-flex;align-items:center;min-height:44px}
+.nav a{min-height:44px}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px}
+.info-item{min-height:44px}
+.info-item a{display:inline-flex;align-items:center;min-height:44px}
+.sa-close{min-width:44px;min-height:44px}
